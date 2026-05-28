@@ -8,7 +8,7 @@ from logger import get_logger
 logger = get_logger(__name__)
 
 async def main():
-    await init_db(settings.DATABASE_URL)
+    await init_db(settings.DATABASE_URL_STR)
 
     logger.info("Запуск бота...")
 

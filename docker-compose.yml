@@ -1,0 +1,67 @@
+version: '3.8'  # Версия формата файла (можно опустить в новых версиях)
+
+services:  # Список сервисов (контейнеров)
+
+  #PostgreSQL
+  postgres:
+    image: postgres:15-alpine  # Официальный образ, легковесная Alpine-версия
+
+    container_name: bot_postgres  # Фиксированное имя контейнера (удобно для docker ps)
+
+    restart: unless-stopped  # Перезапускать контейнер, если он упал (кроме случая ручной остановки)
+
+    environment:  # Переменные, которые передаются внутрь контейнера
+      # Эти переменные понимает официальный образ postgres
+      POSTGRES_USER: admin           # Имя пользователя БД
+      POSTGRES_PASSWORD: admin       # Пароль (в production используй секреты!)
+      POSTGRES_DB: dbbot               # Имя базы данных (создастся автоматически)
+      PGDATA: /var/lib/postgresql/data/pgdata  # Путь к данным внутри контейнера
+
+    ports:
+      - "5432:5432"  # Проброс портов: "хост:контейнер"
+      # Теперь к БД можно подключиться через localhost:5432 с хоста (для pgAdmin, DBeaver и т.д.)
+
+    volumes:
+      # 🔥 Самое важное: сохраняем данные на хосте!
+      # Формат: "источник:назначение:режим"
+      - postgres_data:/var/lib/postgresql/data  # Именованный том (рекомендуется)
+      # Альтернатива (bind mount): - ./pgdata:/var/lib/postgresql/data
+      # Но именованные тома надёжнее для продакшена и кросс-платформенности
+
+    networks:
+      - bot_network  # Подключаем к нашей изолированной сети
+
+    healthcheck:  # Проверка, что БД готова принимать соединения
+      test: ["CMD-SHELL", "pg_isready -U botuser -d botdb"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s  # Даём время на старт БД перед первым чеком
+
+  # 🔹 (Опционально) Веб-интерфейс для управления БД — pgAdmin
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: bot_pgadmin
+    restart: unless-stopped
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@example.com  # Логин для входа в pgAdmin
+      PGADMIN_DEFAULT_PASSWORD: admin       # Пароль (поменяй!)
+    ports:
+      - "5050:80"  # pgAdmin доступен по http://localhost:5050
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    networks:
+      - bot_network
+    depends_on:
+      postgres:
+        condition: service_healthy  # Запускать только после того, как БД готова
+
+# 🔹 Тома для постоянного хранения данных (не удалятся при docker compose down)
+volumes:
+  postgres_data:  # Именованный том для БД
+  pgadmin_data:   # Именованный том для pgAdmin (настройки, подключения)
+
+# 🔹 Изолированная сеть для сервисов
+networks:
+  bot_network:
+    driver: bridge  # Стандартный драйвер для локальной сети

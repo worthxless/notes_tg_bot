@@ -16,6 +16,9 @@ class Settings(BaseSettings):
     LOG_FILE: str
     LOG_DATE_FORMAT: str
 
+    @property
+    def DATABASE_URL_STR(self) -> str:
+        return str(self.DATABASE_URL)
 
     model_config = SettingsConfigDict(
         env_file=BASE_DIR / ".env",  # Имя файла
