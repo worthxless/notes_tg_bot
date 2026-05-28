@@ -32,14 +32,14 @@ async def init_db(database_url: str):
         expire_on_commit=False,
     )
 
-    await init_tables()
+    #await init_tables() не нужно с alembic
 
 
-async def init_tables():
-    if _engine is None:
-        raise RuntimeError("Движок БД не инициализирован")
-    async with _engine.begin() as conn:
-        await conn.run_sync(Base.metadata.create_all)
+# async def init_tables():
+#     if _engine is None:
+#         raise RuntimeError("Движок БД не инициализирован")
+#     async with _engine.begin() as conn:
+#         await conn.run_sync(Base.metadata.create_all)
 
 
 def get_async_session() -> AsyncSession:
