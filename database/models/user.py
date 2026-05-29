@@ -1,6 +1,6 @@
 import datetime as dt
 from sqlalchemy import BigInteger, String, Boolean, DateTime, func
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 from database.models.base import Base
 
 
@@ -13,6 +13,12 @@ class User(Base):
     surname: Mapped[str | None] = mapped_column(String(64), default=None)
     username: Mapped[str | None] = mapped_column(String(32), default=None)
     is_banned: Mapped[bool] = mapped_column(Boolean, default=False)
+
+    notes: Mapped[list["Note"]] = relationship(
+        "Note",
+        back_populates="user",
+        lazy="select",
+    )
     # created_at заполняется автоматически на уровне БД, не может быть NULL
     created_at: Mapped[dt.datetime] = mapped_column(DateTime, server_default=func.now(), nullable=False)
 

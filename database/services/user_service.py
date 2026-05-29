@@ -3,7 +3,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from database.models.user import User
 from database.repositories.user_repository import UserRepository
 from database.services.base_service import BaseService
-from schemas.user_schema import UserCreateSchema
+from schemas.user_schemas import UserCreateSchema
 
 
 class UserService(BaseService[UserRepository]):

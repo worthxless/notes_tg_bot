@@ -1,6 +1,6 @@
 from aiogram import Bot, Dispatcher
 
-from app.handlers import user_handlers
+from app.handlers import main_handlers
 from app.middlewares.database_session import DatabaseSessionMiddleware
 from config.settings import settings
 
@@ -9,7 +9,7 @@ from config.settings import settings
 bot = Bot(token=settings.BOT_TOKEN)
 
 dp = Dispatcher()
-dp.include_routers(user_handlers.router)
+dp.include_routers(main_handlers.router)
 dp.update.middleware(DatabaseSessionMiddleware())
 
 

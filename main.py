@@ -5,6 +5,9 @@ from config.settings import settings
 from database.initalization import init_db
 from logger import get_logger
 
+from database.models import User, Note
+
+
 logger = get_logger(__name__)
 
 async def main():

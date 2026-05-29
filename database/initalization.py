@@ -2,8 +2,6 @@ from logging import getLogger
 
 from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker, AsyncSession
 
-from database.models.base import Base
-
 logger = getLogger(__name__)
 
 _engine = None

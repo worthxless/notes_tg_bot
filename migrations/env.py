@@ -13,8 +13,6 @@ from alembic import context
 # Это нужно для автогенерации миграций
 # Импортируйте все модели, чтобы Alembic их "увидел"
 from database.models.base import Base
-from database.models.user import User  # noqa: F401
-# from database.models.base import Base
 
 target_metadata = Base.metadata
 
@@ -33,14 +31,15 @@ if config.config_file_name is not None:
 # Вариант 2: через ваш settings-модуль (как в вашем проекте)
 # Импортируем settings из вашего конфига
 from config.settings import settings
+
 db_url = str(settings.DATABASE_URL)
 
-# Для примера используем fallback на alembic.ini
-db_url = config.get_main_option("sqlalchemy.url")
-if db_url and db_url.startswith("postgresql://"):
-    # Заменяем psycopg2 на asyncpg для совместимости с вашим приложением
+if db_url.startswith("postgresql://"):
     db_url = db_url.replace("postgresql://", "postgresql+asyncpg://", 1)
-config.set_main_option("sqlalchemy.url", db_url or "")
+elif db_url.startswith("postgres://"):  # устаревший формат
+    db_url = db_url.replace("postgres://", "postgresql+asyncpg://", 1)
+
+config.set_main_option("sqlalchemy.url", db_url)
 
 
 def run_migrations_offline() -> None:
